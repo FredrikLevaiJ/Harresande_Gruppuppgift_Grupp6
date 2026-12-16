@@ -25,6 +25,7 @@ Vi arbetar med Scrum. Motiveringen och sprintmålen står i projektkortet i Wiki
 ## Teamet
 
 | Namn | Roll i projektet |
+
 |Fredrik|Utvecklare|
 
 |Feroza|Utvecklare|
