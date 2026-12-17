@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import Login from './components/Login';
 import DailyOverview from './components/DailyOverview';
+import CustomerPage from './components/CustomerPage';
+
+const INITIAL_CUSTOMERS = [
+  { id: 1, name: 'Anna Andersson', phone: '070-1112233', email: 'anna.a@exempel.se' },
+  { id: 2, name: 'Anna Andersson', phone: '070-9998877', email: 'anna.ny@exempel.se' },
+  { id: 3, name: 'Erik Svensson', phone: '073-5554433', email: 'erik@exempel.se' },
+];
 
 const INITIAL_BOOKINGS = [
   { id: 1, time: '09:00', customer: 'Anna Andersson (070-1112233)', stylist: 'Ronny', treatment: 'Färgning (180 min)' },
@@ -10,7 +17,13 @@ const INITIAL_BOOKINGS = [
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
-  const [bookings] = useState(INITIAL_BOOKINGS);
+  const [activeTab, setActiveTab] = useState('overview');
+  const [customers, setCustomers] = useState(INITIAL_CUSTOMERS);
+  const [bookings, setBookings] = useState(INITIAL_BOOKINGS);
+
+  const handleAddCustomer = (newCustomer) => {
+    setCustomers((prev) => [...prev, newCustomer]);
+  };
 
   if (!currentUser) {
     return <Login onLogin={setCurrentUser} />;
@@ -33,8 +46,18 @@ export default function App() {
         <button onClick={() => setCurrentUser(null)}>Logga ut</button>
       </header>
 
-      <main style={{ marginTop: '1.5rem' }}>
-        <DailyOverview bookings={bookings} currentUser={currentUser} />
+      <nav style={{ display: 'flex', gap: '0.5rem', margin: '1rem 0' }}>
+        <button onClick={() => setActiveTab('overview')}>Dagens bokningar</button>
+        <button onClick={() => setActiveTab('customers')}>Kunder</button>
+      </nav>
+
+      <main>
+        {activeTab === 'overview' && (
+          <DailyOverview bookings={bookings} currentUser={currentUser} />
+        )}
+        {activeTab === 'customers' && (
+          <CustomerPage customers={customers} onAddCustomer={handleAddCustomer} />
+        )}
       </main>
     </div>
   );
