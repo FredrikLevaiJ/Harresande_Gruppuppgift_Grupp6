@@ -19,7 +19,7 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [activeTab, setActiveTab] = useState('overview');
   const [customers, setCustomers] = useState(INITIAL_CUSTOMERS);
-  const [bookings, setBookings] = useState(INITIAL_BOOKINGS);
+  const [bookings] = useState(INITIAL_BOOKINGS);
 
   const handleAddCustomer = (newCustomer) => {
     setCustomers((prev) => [...prev, newCustomer]);
