@@ -47,6 +47,7 @@ export default function DailyOverview({ bookings, currentUser }) {
               <th style={{ padding: '0.5rem' }}>Kund</th>
               <th style={{ padding: '0.5rem' }}>Frisör</th>
               <th style={{ padding: '0.5rem' }}>Behandling</th>
+              <th style={{ padding: '0.5rem' }}>Pris</th>
             </tr>
           </thead>
           <tbody>
@@ -59,6 +60,7 @@ export default function DailyOverview({ bookings, currentUser }) {
                   {booking.stylist === currentUser.name ? ' (Du)' : ''}
                 </td>
                 <td style={{ padding: '0.5rem' }}>{booking.treatment}</td>
+                <td style={{ padding: '0.5rem' }}>{booking.price ? `${booking.price} kr` : '-'}</td>
               </tr>
             ))}
           </tbody>

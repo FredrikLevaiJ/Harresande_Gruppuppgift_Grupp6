@@ -11,9 +11,9 @@ const INITIAL_CUSTOMERS = [
 ];
 
 const INITIAL_BOOKINGS = [
-  { id: 1, time: '09:00', customer: 'Anna Andersson (070-1112233)', stylist: 'Ronny', treatment: 'Färgning (180 min)' },
-  { id: 2, time: '10:30', customer: 'Erik Svensson', stylist: 'Kim', treatment: 'Klippning (45 min)' },
-  { id: 3, time: '13:00', customer: 'Anna Andersson (070-9998877)', stylist: 'Laila', treatment: 'Slingor (120 min)' },
+  { id: 1, time: '09:00', customer: 'Anna Andersson (070-1112233)', stylist: 'Ronny', treatment: 'Färgning (180 min)', price: 1400 },
+  { id: 2, time: '10:30', customer: 'Erik Svensson', stylist: 'Kim', treatment: 'Klippning (45 min)', price: 450 },
+  { id: 3, time: '13:00', customer: 'Anna Andersson (070-9998877)', stylist: 'Laila', treatment: 'Slingor (120 min)', price: 1200 },
 ];
 
 // Hjälpfunktion för att läsa från localStorage vid start
@@ -72,11 +72,11 @@ const [bookings, setBookings] = useState(() =>
         <button onClick={() => setCurrentUser(null)}>Logga ut</button>
       </header>
 
-     <nav style={{ display: 'flex', gap: '0.5rem', margin: '1rem 0' }}>
-  <button onClick={() => setActiveTab('overview')}>Dagens bokningar</button>
-  <button onClick={() => setActiveTab('new-booking')}>Ny bokning</button>
-  <button onClick={() => setActiveTab('customers')}>Kunder</button>
-</nav>
+      <nav style={{ display: 'flex', gap: '0.5rem', margin: '1rem 0' }}>
+        <button onClick={() => setActiveTab('overview')}>Dagens bokningar</button>
+        <button onClick={() => setActiveTab('new-booking')}>Ny bokning</button>
+        <button onClick={() => setActiveTab('customers')}>Kunder</button>
+      </nav>
 
 <main>
   {activeTab === 'overview' && (
