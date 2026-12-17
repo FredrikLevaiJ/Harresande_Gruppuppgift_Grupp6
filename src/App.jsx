@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Login from './components/Login';
 import DailyOverview from './components/DailyOverview';
 import CustomerPage from './components/CustomerPage';
@@ -15,11 +15,31 @@ const INITIAL_BOOKINGS = [
   { id: 3, time: '13:00', customer: 'Anna Andersson (070-9998877)', stylist: 'Laila', treatment: 'Slingor (120 min)' },
 ];
 
+// Hjälpfunktion för att läsa från localStorage vid start
+function loadFromStorage(key, fallback) {
+  const saved = localStorage.getItem(key);
+  return saved ? JSON.parse(saved) : fallback;
+}
+
 export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [activeTab, setActiveTab] = useState('overview');
-  const [customers, setCustomers] = useState(INITIAL_CUSTOMERS);
-  const [bookings] = useState(INITIAL_BOOKINGS);
+
+  const [customers, setCustomers] = useState(() =>
+    loadFromStorage('harresande_customers', INITIAL_CUSTOMERS)
+  );
+  const [bookings] = useState(() =>
+    loadFromStorage('harresande_bookings', INITIAL_BOOKINGS)
+  );
+
+  // Spara automatiskt till localStorage varje gång listorna ändras
+  useEffect(() => {
+    localStorage.setItem('harresande_customers', JSON.stringify(customers));
+  }, [customers]);
+
+  useEffect(() => {
+    localStorage.setItem('harresande_bookings', JSON.stringify(bookings));
+  }, [bookings]);
 
   const handleAddCustomer = (newCustomer) => {
     setCustomers((prev) => [...prev, newCustomer]);
