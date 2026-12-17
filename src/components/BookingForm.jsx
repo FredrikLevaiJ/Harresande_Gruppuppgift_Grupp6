@@ -17,9 +17,9 @@ export default function BookingForm({ customers, bookings, currentUser, onAddBoo
   const [time, setTime] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-
+  const [paymentOption, setPaymentOption] = useState('på_plats'); 
   const selectedTreatment = TREATMENTS.find((t) => t.id === Number(treatmentId));
-
+  
   const bookedTimesForStylist = bookings
     .filter((b) => b.stylist === stylist)
     .map((b) => b.time);
@@ -44,13 +44,20 @@ export default function BookingForm({ customers, bookings, currentUser, onAddBoo
     }
 
     onAddBooking({
-      id: Date.now(),
-      time,
-      customer,
-      stylist,
-      treatment: `${selectedTreatment.name} (${selectedTreatment.duration} min)`,
-      duration: selectedTreatment.duration,
-      price: selectedTreatment.price,
+        id: Date.now(),
+        time,
+        customer,
+        stylist,
+        treatment: `${selectedTreatment.name} (${selectedTreatment.duration} min)`,
+        duration: selectedTreatment.duration,
+        price: selectedTreatment.price,
+        paid: paymentOption !== 'på_plats',
+        paymentMethod:
+            paymentOption === 'swish'
+            ? 'Swish (förväg)'
+            : paymentOption === 'kort'
+            ? 'Kort (förväg)'
+            : 'Betalar på plats',
     });
 
     setTime('');
@@ -136,7 +143,18 @@ export default function BookingForm({ customers, bookings, currentUser, onAddBoo
             })}
           </select>
         </label>
-
+        <label>
+        Betalning:
+        <select
+            value={paymentOption}
+            onChange={(e) => setPaymentOption(e.target.value)}
+            style={{ display: 'block', width: '100%', padding: '0.4rem' }}
+        >
+            <option value="på_plats">Betala på plats</option>
+            <option value="swish">Betala direkt i förväg (Swish)</option>
+            <option value="kort">Betala direkt i förväg (Kort)</option>
+        </select>
+        </label>
         {error && <p style={{ color: 'red', margin: 0 }}>{error}</p>}
         {success && <p style={{ color: 'green', margin: 0 }}>{success}</p>}
 
