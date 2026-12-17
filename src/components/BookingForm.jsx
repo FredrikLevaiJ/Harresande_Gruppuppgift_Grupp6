@@ -1,0 +1,152 @@
+import { useState } from 'react';
+
+const STYLISTS = ['Britt-Marie', 'Ronny', 'Kim', 'Laila'];
+
+const TREATMENTS = [
+  'Klippning (45 min)',
+  'Färgning (180 min)',
+  'Slingor (120 min)',
+  'Permanent (120 min)',
+  'Skäggtrimning (30 min)',
+];
+
+const TIME_SLOTS = [
+  '09:00', '10:00', '10:30', '11:00',
+  '13:00', '14:00', '15:00', '16:00',
+];
+
+export default function BookingForm({ customers, bookings, currentUser, onAddBooking }) {
+  const [customer, setCustomer] = useState(
+    customers[0] ? `${customers[0].name} (${customers[0].phone})` : ''
+  );
+  const [stylist, setStylist] = useState(currentUser.name);
+  const [treatment, setTreatment] = useState(TREATMENTS[0]);
+  const [time, setTime] = useState('');
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  // Hämta alla tider som redan är bokade för den valda frisören
+  const bookedTimesForStylist = bookings
+    .filter((b) => b.stylist === stylist)
+    .map((b) => b.time);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+
+    if (!customer || !time) {
+      setError('Välj både kund och en ledig tid.');
+      return;
+    }
+
+    // Extra krockkontroll innan vi sparar
+    const isAlreadyBooked = bookings.some(
+      (b) => b.stylist === stylist && b.time === time
+    );
+
+    if (isAlreadyBooked) {
+      setError(`${stylist} är redan bokad kl. ${time}. Välj en annan tid.`);
+      return;
+    }
+
+    onAddBooking({
+      id: Date.now(),
+      time,
+      customer,
+      stylist,
+      treatment,
+    });
+
+    setTime('');
+    setSuccess(`Bokning sparad för ${customer} hos ${stylist} kl. ${time}!`);
+  };
+
+  return (
+    <section>
+      <h2>Ny bokning</h2>
+
+      <form
+        onSubmit={handleSubmit}
+        style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxWidth: '400px' }}
+      >
+        <label>
+          Kund:
+          <select
+            value={customer}
+            onChange={(e) => setCustomer(e.target.value)}
+            style={{ display: 'block', width: '100%', padding: '0.4rem' }}
+          >
+            {customers.map((c) => {
+              const label = `${c.name} (${c.phone})`;
+              return (
+                <option key={c.id} value={label}>
+                  {label}
+                </option>
+              );
+            })}
+          </select>
+        </label>
+
+        <label>
+          Frisör:
+          <select
+            value={stylist}
+            onChange={(e) => {
+              setStylist(e.target.value);
+              setTime(''); // Nollställ vald tid när man byter frisör
+            }}
+            style={{ display: 'block', width: '100%', padding: '0.4rem' }}
+          >
+            {STYLISTS.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label>
+          Behandling:
+          <select
+            value={treatment}
+            onChange={(e) => setTreatment(e.target.value)}
+            style={{ display: 'block', width: '100%', padding: '0.4rem' }}
+          >
+            {TREATMENTS.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label>
+          Tid:
+          <select
+            value={time}
+            onChange={(e) => setTime(e.target.value)}
+            style={{ display: 'block', width: '100%', padding: '0.4rem' }}
+          >
+            <option value="">-- Välj en ledig tid --</option>
+            {TIME_SLOTS.map((slot) => {
+              const isBooked = bookedTimesForStylist.includes(slot);
+              return (
+                <option key={slot} value={slot} disabled={isBooked}>
+                  {slot} {isBooked ? '(Upptagen)' : ''}
+                </option>
+              );
+            })}
+          </select>
+        </label>
+
+        {error && <p style={{ color: 'red', margin: 0 }}>{error}</p>}
+        {success && <p style={{ color: 'green', margin: 0 }}>{success}</p>}
+
+        <button type="submit" style={{ padding: '0.5rem', cursor: 'pointer' }}>
+          Boka tid
+        </button>
+      </form>
+    </section>
+  );
+}

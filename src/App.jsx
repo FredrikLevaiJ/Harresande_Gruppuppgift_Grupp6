@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import Login from './components/Login';
 import DailyOverview from './components/DailyOverview';
 import CustomerPage from './components/CustomerPage';
+import BookingForm from './components/BookingForm'; 
 
 const INITIAL_CUSTOMERS = [
   { id: 1, name: 'Anna Andersson', phone: '070-1112233', email: 'anna.a@exempel.se' },
@@ -28,9 +29,9 @@ export default function App() {
   const [customers, setCustomers] = useState(() =>
     loadFromStorage('harresande_customers', INITIAL_CUSTOMERS)
   );
-  const [bookings] = useState(() =>
-    loadFromStorage('harresande_bookings', INITIAL_BOOKINGS)
-  );
+const [bookings, setBookings] = useState(() =>
+  loadFromStorage('harresande_bookings', INITIAL_BOOKINGS)
+);
 
   // Spara automatiskt till localStorage varje gång listorna ändras
   useEffect(() => {
@@ -44,6 +45,11 @@ export default function App() {
   const handleAddCustomer = (newCustomer) => {
     setCustomers((prev) => [...prev, newCustomer]);
   };
+  const handleAddBooking = (newBooking) => {
+  setBookings((prev) =>
+    [...prev, newBooking].sort((a, b) => a.time.localeCompare(b.time))
+  );
+};
 
   if (!currentUser) {
     return <Login onLogin={setCurrentUser} />;
@@ -66,19 +72,28 @@ export default function App() {
         <button onClick={() => setCurrentUser(null)}>Logga ut</button>
       </header>
 
-      <nav style={{ display: 'flex', gap: '0.5rem', margin: '1rem 0' }}>
-        <button onClick={() => setActiveTab('overview')}>Dagens bokningar</button>
-        <button onClick={() => setActiveTab('customers')}>Kunder</button>
-      </nav>
+     <nav style={{ display: 'flex', gap: '0.5rem', margin: '1rem 0' }}>
+  <button onClick={() => setActiveTab('overview')}>Dagens bokningar</button>
+  <button onClick={() => setActiveTab('new-booking')}>Ny bokning</button>
+  <button onClick={() => setActiveTab('customers')}>Kunder</button>
+</nav>
 
-      <main>
-        {activeTab === 'overview' && (
-          <DailyOverview bookings={bookings} currentUser={currentUser} />
-        )}
-        {activeTab === 'customers' && (
-          <CustomerPage customers={customers} onAddCustomer={handleAddCustomer} />
-        )}
-      </main>
+<main>
+  {activeTab === 'overview' && (
+    <DailyOverview bookings={bookings} currentUser={currentUser} />
+  )}
+  {activeTab === 'new-booking' && (
+    <BookingForm
+      customers={customers}
+      bookings={bookings}
+      currentUser={currentUser}
+      onAddBooking={handleAddBooking}
+    />
+  )}
+  {activeTab === 'customers' && (
+    <CustomerPage customers={customers} onAddCustomer={handleAddCustomer} />
+  )}
+</main>
     </div>
   );
 }
