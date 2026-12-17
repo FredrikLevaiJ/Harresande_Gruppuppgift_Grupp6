@@ -11,9 +11,9 @@ const INITIAL_CUSTOMERS = [
 ];
 
 const INITIAL_BOOKINGS = [
-  { id: 1, time: '09:00', customer: 'Anna Andersson (070-1112233)', stylist: 'Ronny', treatment: 'Färgning (180 min)', price: 1400 },
-  { id: 2, time: '10:30', customer: 'Erik Svensson', stylist: 'Kim', treatment: 'Klippning (45 min)', price: 450 },
-  { id: 3, time: '13:00', customer: 'Anna Andersson (070-9998877)', stylist: 'Laila', treatment: 'Slingor (120 min)', price: 1200 },
+  { id: 1, time: '09:00', customer: 'Anna Andersson (070-1112233)', stylist: 'Ronny', treatment: 'Färgning (180 min)', price: 1400, paid: true, paymentMethod: 'Swish (förväg)' },
+  { id: 2, time: '10:30', customer: 'Erik Svensson', stylist: 'Kim', treatment: 'Klippning (45 min)', price: 450, paid: false, paymentMethod: 'Betalar på plats' },
+  { id: 3, time: '13:00', customer: 'Anna Andersson (070-9998877)', stylist: 'Laila', treatment: 'Slingor (120 min)', price: 1200, paid: false, paymentMethod: 'Betalar på plats' },
 ];
 
 // Hjälpfunktion för att läsa från localStorage vid start
@@ -50,7 +50,15 @@ const [bookings, setBookings] = useState(() =>
     [...prev, newBooking].sort((a, b) => a.time.localeCompare(b.time))
   );
 };
-
+const handleMarkAsPaid = (bookingId, method) => {
+  setBookings((prev) =>
+    prev.map((b) =>
+      b.id === bookingId
+        ? { ...b, paid: true, paymentMethod: `${method} (på plats)` }
+        : b
+    )
+  );
+};
   if (!currentUser) {
     return <Login onLogin={setCurrentUser} />;
   }
@@ -80,7 +88,11 @@ const [bookings, setBookings] = useState(() =>
 
 <main>
   {activeTab === 'overview' && (
-    <DailyOverview bookings={bookings} currentUser={currentUser} />
+    <DailyOverview
+  bookings={bookings}
+  currentUser={currentUser}
+  onMarkAsPaid={handleMarkAsPaid}
+/>
   )}
   {activeTab === 'new-booking' && (
     <BookingForm
