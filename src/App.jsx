@@ -10,7 +10,7 @@ const INITIAL_BOOKINGS = [
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
-  const [bookings, setBookings] = useState(INITIAL_BOOKINGS);
+  const [bookings] = useState(INITIAL_BOOKINGS);
 
   if (!currentUser) {
     return <Login onLogin={setCurrentUser} />;
