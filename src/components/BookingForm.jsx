@@ -1,14 +1,7 @@
 import { useState } from 'react';
+import { TREATMENTS } from '../data/treatments';
 
 const STYLISTS = ['Britt-Marie', 'Ronny', 'Kim', 'Laila'];
-
-const TREATMENTS = [
-  'Klippning (45 min)',
-  'Färgning (180 min)',
-  'Slingor (120 min)',
-  'Permanent (120 min)',
-  'Skäggtrimning (30 min)',
-];
 
 const TIME_SLOTS = [
   '09:00', '10:00', '10:30', '11:00',
@@ -20,12 +13,13 @@ export default function BookingForm({ customers, bookings, currentUser, onAddBoo
     customers[0] ? `${customers[0].name} (${customers[0].phone})` : ''
   );
   const [stylist, setStylist] = useState(currentUser.name);
-  const [treatment, setTreatment] = useState(TREATMENTS[0]);
+  const [treatmentId, setTreatmentId] = useState(TREATMENTS[0].id);
   const [time, setTime] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  // Hämta alla tider som redan är bokade för den valda frisören
+  const selectedTreatment = TREATMENTS.find((t) => t.id === Number(treatmentId));
+
   const bookedTimesForStylist = bookings
     .filter((b) => b.stylist === stylist)
     .map((b) => b.time);
@@ -40,7 +34,6 @@ export default function BookingForm({ customers, bookings, currentUser, onAddBoo
       return;
     }
 
-    // Extra krockkontroll innan vi sparar
     const isAlreadyBooked = bookings.some(
       (b) => b.stylist === stylist && b.time === time
     );
@@ -55,11 +48,15 @@ export default function BookingForm({ customers, bookings, currentUser, onAddBoo
       time,
       customer,
       stylist,
-      treatment,
+      treatment: `${selectedTreatment.name} (${selectedTreatment.duration} min)`,
+      duration: selectedTreatment.duration,
+      price: selectedTreatment.price,
     });
 
     setTime('');
-    setSuccess(`Bokning sparad för ${customer} hos ${stylist} kl. ${time}!`);
+    setSuccess(
+      `Bokning sparad: ${selectedTreatment.name} (${selectedTreatment.duration} min, ${selectedTreatment.price} kr) hos ${stylist} kl. ${time}!`
+    );
   };
 
   return (
@@ -94,7 +91,7 @@ export default function BookingForm({ customers, bookings, currentUser, onAddBoo
             value={stylist}
             onChange={(e) => {
               setStylist(e.target.value);
-              setTime(''); // Nollställ vald tid när man byter frisör
+              setTime('');
             }}
             style={{ display: 'block', width: '100%', padding: '0.4rem' }}
           >
@@ -109,13 +106,13 @@ export default function BookingForm({ customers, bookings, currentUser, onAddBoo
         <label>
           Behandling:
           <select
-            value={treatment}
-            onChange={(e) => setTreatment(e.target.value)}
+            value={treatmentId}
+            onChange={(e) => setTreatmentId(e.target.value)}
             style={{ display: 'block', width: '100%', padding: '0.4rem' }}
           >
             {TREATMENTS.map((t) => (
-              <option key={t} value={t}>
-                {t}
+              <option key={t.id} value={t.id}>
+                {t.name} – {t.duration} min ({t.price} kr)
               </option>
             ))}
           </select>
@@ -144,7 +141,7 @@ export default function BookingForm({ customers, bookings, currentUser, onAddBoo
         {success && <p style={{ color: 'green', margin: 0 }}>{success}</p>}
 
         <button type="submit" style={{ padding: '0.5rem', cursor: 'pointer' }}>
-          Boka tid
+          Boka tid ({selectedTreatment.price} kr)
         </button>
       </form>
     </section>
