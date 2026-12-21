@@ -11,9 +11,9 @@ const INITIAL_CUSTOMERS = [
 ];
 
 const INITIAL_BOOKINGS = [
-  { id: 1, time: '09:00', customer: 'Anna Andersson (070-1112233)', stylist: 'Ronny', treatment: 'Färgning (180 min)', price: 1400, paid: true, paymentMethod: 'Swish (förväg)' },
-  { id: 2, time: '10:30', customer: 'Erik Svensson', stylist: 'Kim', treatment: 'Klippning (45 min)', price: 450, paid: false, paymentMethod: 'Betalar på plats' },
-  { id: 3, time: '13:00', customer: 'Anna Andersson (070-9998877)', stylist: 'Laila', treatment: 'Slingor (120 min)', price: 1200, paid: false, paymentMethod: 'Betalar på plats' },
+  { id: 1, time: '09:00', customer: 'Anna Andersson (070-1112233)', stylist: 'Ronny', treatment: 'Färgning (180 min)', duration: 180, price: 1400, paid: true, paymentMethod: 'Swish (förväg)' },
+  { id: 2, time: '10:30', customer: 'Erik Svensson', stylist: 'Kim', treatment: 'Klippning (45 min)', duration: 45, price: 450, paid: false, paymentMethod: 'Betalar på plats' },
+  { id: 3, time: '13:00', customer: 'Anna Andersson (070-9998877)', stylist: 'Laila', treatment: 'Slingor (120 min)', duration: 120, price: 1200, paid: false, paymentMethod: 'Betalar på plats' },
 ];
 
 // Hjälpfunktion för att läsa från localStorage vid start
