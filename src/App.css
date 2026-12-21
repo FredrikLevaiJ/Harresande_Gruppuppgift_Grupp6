@@ -178,3 +178,110 @@ li {
   padding: 0.75rem 1rem;
   border-radius: 8px;
 }
+/* Sekundär knapp för vy-växlare */
+button.secondary-btn {
+  background-color: #f1ebe5;
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+}
+
+button.secondary-btn:hover {
+  background-color: #e5dcd3;
+}
+
+/* Kalendervy */
+.calendar-wrapper {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background-color: #ffffff;
+  margin-top: 1rem;
+}
+
+.calendar-header {
+  display: grid;
+  background-color: #f4eee9;
+  border-bottom: 1px solid var(--border-color);
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.calendar-corner,
+.calendar-stylist-header {
+  padding: 0.75rem 0.5rem;
+  text-align: center;
+  border-right: 1px solid var(--border-color);
+}
+
+.calendar-stylist-header:last-child {
+  border-right: none;
+}
+
+.calendar-body {
+  display: grid;
+  position: relative;
+}
+
+.calendar-time-col {
+  background-color: #fcfaf8;
+  border-right: 1px solid var(--border-color);
+}
+
+.calendar-time-slot {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid #f0eae4;
+  text-align: right;
+}
+
+.calendar-stylist-col {
+  position: relative;
+  border-right: 1px solid var(--border-color);
+}
+
+.calendar-stylist-col:last-child {
+  border-right: none;
+}
+
+.calendar-hour-line {
+  border-bottom: 1px solid #f0eae4;
+}
+
+.calendar-event {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.calendar-event.paid {
+  background-color: #e6f4ea;
+  border-left: 4px solid #2e7d32;
+  color: #1b4332;
+}
+
+.calendar-event.unpaid {
+  background-color: #fdecea;
+  border-left: 4px solid #c62828;
+  color: #611a15;
+}
+
+.calendar-event-customer {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.calendar-event-treatment,
+.calendar-event-status {
+  font-size: 0.75rem;
+  opacity: 0.9;
+}
