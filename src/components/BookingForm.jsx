@@ -33,34 +33,53 @@ export default function BookingForm({ customers, bookings, currentUser, onAddBoo
     customers[0] ? `${customers[0].name} (${customers[0].phone})` : ''
   );
   const [stylist, setStylist] = useState(currentUser.name);
-  const [treatmentId, setTreatmentId] = useState(TREATMENTS[0].id);
+  const [selectedTreatmentIds, setSelectedTreatmentIds] = useState([TREATMENTS[0].id]);
   const [date, setDate] = useState(TODAY);
   const [time, setTime] = useState('');
   const [paymentOption, setPaymentOption] = useState('på_plats');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const selectedTreatment = TREATMENTS.find((t) => t.id === Number(treatmentId));
-
-  // Räkna ut vilka tider som faktiskt är lediga för vald frisör, datum och behandling
-  const availableSlots = TIME_SLOTS.filter(
-    (slot) => !hasOverlap(bookings, stylist, date, slot, selectedTreatment.duration)
+  const selectedTreatments = TREATMENTS.filter((t) =>
+    selectedTreatmentIds.includes(t.id)
   );
-  const noAvailableTimes = availableSlots.length === 0;
+  const totalDuration = selectedTreatments.reduce((sum, t) => sum + t.duration, 0);
+  const totalPrice = selectedTreatments.reduce((sum, t) => sum + t.price, 0);
+  const treatmentNames = selectedTreatments.map((t) => t.name).join(' + ');
+
+  const handleToggleTreatment = (id) => {
+    setSelectedTreatmentIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+    setTime(''); // Nollställ vald tid när behandlingarna ändras
+  };
+
+  const availableSlots =
+    totalDuration > 0
+      ? TIME_SLOTS.filter(
+          (slot) => !hasOverlap(bookings, stylist, date, slot, totalDuration)
+        )
+      : [];
+  const noAvailableTimes = totalDuration > 0 && availableSlots.length === 0;
 
   const handleSubmit = (e) => {
     e.preventDefault();
     setError('');
     setSuccess('');
 
+    if (selectedTreatments.length === 0) {
+      setError('Välj minst en behandling.');
+      return;
+    }
+
     if (!customer || !date || !time) {
       setError('Välj kund, datum och en ledig tid.');
       return;
     }
 
-    if (hasOverlap(bookings, stylist, date, time, selectedTreatment.duration)) {
+    if (hasOverlap(bookings, stylist, date, time, totalDuration)) {
       setError(
-        `${stylist} har redan en bokning som överlappar med ${time} den ${date}. Välj en annan tid eller ett annat datum.`
+        `${stylist} har redan en bokning som överlappar med ${time} den ${date} (${totalDuration} min). Välj en annan tid eller ett annat datum.`
       );
       return;
     }
@@ -73,9 +92,9 @@ export default function BookingForm({ customers, bookings, currentUser, onAddBoo
       time,
       customer,
       stylist,
-      treatment: `${selectedTreatment.name} (${selectedTreatment.duration} min)`,
-      duration: selectedTreatment.duration,
-      price: selectedTreatment.price,
+      treatment: `${treatmentNames} (${totalDuration} min)`,
+      duration: totalDuration,
+      price: totalPrice,
       paid: paymentOption !== 'på_plats',
       paymentMethod:
         paymentOption === 'swish'
@@ -87,7 +106,7 @@ export default function BookingForm({ customers, bookings, currentUser, onAddBoo
 
     setTime('');
     setSuccess(
-      `Bokning sparad: ${selectedTreatment.name} (${selectedTreatment.duration} min, ${selectedTreatment.price} kr) hos ${stylist} den ${date} kl. ${time}!`
+      `Bokning sparad: ${treatmentNames} (${totalDuration} min, ${totalPrice} kr) hos ${stylist} den ${date} kl. ${time}!`
     );
   };
 
@@ -135,23 +154,52 @@ export default function BookingForm({ customers, bookings, currentUser, onAddBoo
           </select>
         </label>
 
-        <label>
-          Behandling:
-          <select
-            value={treatmentId}
-            onChange={(e) => {
-              setTreatmentId(e.target.value);
-              setTime('');
+        <div>
+          <span style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+            Behandlingar (välj en eller flera):
+          </span>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '0.4rem',
+              marginTop: '0.4rem',
+              padding: '0.6rem',
+              border: '1px solid #d5cbc2',
+              borderRadius: '6px',
+              backgroundColor: '#ffffff',
             }}
-            style={{ display: 'block', width: '100%', padding: '0.4rem' }}
           >
             {TREATMENTS.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name} – {t.duration} min ({t.price} kr)
-              </option>
+              <label
+                key={t.id}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  fontWeight: 'normal',
+                  color: 'var(--text-main)',
+                  cursor: 'pointer',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={selectedTreatmentIds.includes(t.id)}
+                  onChange={() => handleToggleTreatment(t.id)}
+                  style={{ width: 'auto', margin: 0 }}
+                />
+                <span>
+                  {t.name} – {t.duration} min ({t.price} kr)
+                </span>
+              </label>
             ))}
-          </select>
-        </label>
+          </div>
+          {selectedTreatments.length > 0 && (
+            <p style={{ fontSize: '0.85rem', margin: '0.4rem 0 0', color: 'var(--text-muted)' }}>
+              Valt: <strong>{totalDuration} min</strong> · <strong>{totalPrice} kr</strong>
+            </p>
+          )}
+        </div>
 
         <label>
           Datum:
@@ -169,7 +217,7 @@ export default function BookingForm({ customers, bookings, currentUser, onAddBoo
 
         {noAvailableTimes && (
           <p style={{ color: 'crimson', fontWeight: 'bold', margin: 0, fontSize: '0.9rem' }}>
-            Inga lediga tider för {selectedTreatment.name} ({selectedTreatment.duration} min) hos {stylist} den {date}. Välj ett annat datum eller en annan frisör.
+            Inga lediga tider för valda behandlingar ({totalDuration} min) hos {stylist} den {date}. Välj ett annat datum eller en annan frisör.
           </p>
         )}
 
@@ -178,14 +226,18 @@ export default function BookingForm({ customers, bookings, currentUser, onAddBoo
           <select
             value={time}
             onChange={(e) => setTime(e.target.value)}
-            disabled={noAvailableTimes}
+            disabled={noAvailableTimes || selectedTreatments.length === 0}
             style={{ display: 'block', width: '100%', padding: '0.4rem' }}
           >
             <option value="">
-              {noAvailableTimes ? '-- Inga lediga tider detta datum --' : '-- Välj en ledig tid --'}
+              {selectedTreatments.length === 0
+                ? '-- Välj minst en behandling först --'
+                : noAvailableTimes
+                ? '-- Inga lediga tider detta datum --'
+                : '-- Välj en ledig tid --'}
             </option>
             {TIME_SLOTS.map((slot) => {
-              const isBlocked = hasOverlap(bookings, stylist, date, slot, selectedTreatment.duration);
+              const isBlocked = hasOverlap(bookings, stylist, date, slot, totalDuration);
               return (
                 <option key={slot} value={slot} disabled={isBlocked}>
                   {slot} {isBlocked ? '(Upptagen / Överlappar)' : ''}
@@ -213,14 +265,17 @@ export default function BookingForm({ customers, bookings, currentUser, onAddBoo
 
         <button
           type="submit"
-          disabled={noAvailableTimes}
+          disabled={noAvailableTimes || selectedTreatments.length === 0}
           style={{
             padding: '0.5rem',
-            cursor: noAvailableTimes ? 'not-allowed' : 'pointer',
-            opacity: noAvailableTimes ? 0.6 : 1,
+            cursor:
+              noAvailableTimes || selectedTreatments.length === 0
+                ? 'not-allowed'
+                : 'pointer',
+            opacity: noAvailableTimes || selectedTreatments.length === 0 ? 0.6 : 1,
           }}
         >
-          Boka tid ({selectedTreatment.price} kr)
+          Boka tid ({totalPrice} kr)
         </button>
       </form>
     </section>
