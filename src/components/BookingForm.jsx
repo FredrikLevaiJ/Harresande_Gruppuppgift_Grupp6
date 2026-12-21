@@ -57,8 +57,10 @@ export default function BookingForm({ customers, bookings, currentUser, onAddBoo
       return;
     }
 
+    const nextId = bookings.length > 0 ? Math.max(...bookings.map((b) => b.id)) + 1 : 1;
+
     onAddBooking({
-      id: Date.now(),
+      id: nextId,
       time,
       customer,
       stylist,
