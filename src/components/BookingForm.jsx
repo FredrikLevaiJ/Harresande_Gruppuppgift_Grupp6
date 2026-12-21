@@ -8,6 +8,25 @@ const TIME_SLOTS = [
   '13:00', '14:00', '15:00', '16:00',
 ];
 
+// Omvandlar t.ex. "09:30" till minuter sedan midnatt (570)
+function timeToMinutes(timeStr) {
+  const [hours, minutes] = timeStr.split(':').map(Number);
+  return hours * 60 + minutes;
+}
+
+// Kollar om en ny bokning (start + längd) överlappar med någon befintlig bokning för frisören
+function hasOverlap(bookings, stylist, startTime, duration) {
+  const newStart = timeToMinutes(startTime);
+  const newEnd = newStart + duration;
+
+  return bookings.some((b) => {
+    if (b.stylist !== stylist) return false;
+    const existingStart = timeToMinutes(b.time);
+    const existingEnd = existingStart + (b.duration || 60);
+    return newStart < existingEnd && newEnd > existingStart;
+  });
+}
+
 export default function BookingForm({ customers, bookings, currentUser, onAddBooking }) {
   const [customer, setCustomer] = useState(
     customers[0] ? `${customers[0].name} (${customers[0].phone})` : ''
@@ -15,14 +34,11 @@ export default function BookingForm({ customers, bookings, currentUser, onAddBoo
   const [stylist, setStylist] = useState(currentUser.name);
   const [treatmentId, setTreatmentId] = useState(TREATMENTS[0].id);
   const [time, setTime] = useState('');
+  const [paymentOption, setPaymentOption] = useState('på_plats');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [paymentOption, setPaymentOption] = useState('på_plats'); 
+
   const selectedTreatment = TREATMENTS.find((t) => t.id === Number(treatmentId));
-  
-  const bookedTimesForStylist = bookings
-    .filter((b) => b.stylist === stylist)
-    .map((b) => b.time);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -34,30 +50,28 @@ export default function BookingForm({ customers, bookings, currentUser, onAddBoo
       return;
     }
 
-    const isAlreadyBooked = bookings.some(
-      (b) => b.stylist === stylist && b.time === time
-    );
-
-    if (isAlreadyBooked) {
-      setError(`${stylist} är redan bokad kl. ${time}. Välj en annan tid.`);
+    if (hasOverlap(bookings, stylist, time, selectedTreatment.duration)) {
+      setError(
+        `${stylist} har redan en bokning som överlappar med ${time} (${selectedTreatment.duration} min). Välj en annan tid.`
+      );
       return;
     }
 
     onAddBooking({
-        id: Date.now(),
-        time,
-        customer,
-        stylist,
-        treatment: `${selectedTreatment.name} (${selectedTreatment.duration} min)`,
-        duration: selectedTreatment.duration,
-        price: selectedTreatment.price,
-        paid: paymentOption !== 'på_plats',
-        paymentMethod:
-            paymentOption === 'swish'
-            ? 'Swish (förväg)'
-            : paymentOption === 'kort'
-            ? 'Kort (förväg)'
-            : 'Betalar på plats',
+      id: Date.now(),
+      time,
+      customer,
+      stylist,
+      treatment: `${selectedTreatment.name} (${selectedTreatment.duration} min)`,
+      duration: selectedTreatment.duration,
+      price: selectedTreatment.price,
+      paid: paymentOption !== 'på_plats',
+      paymentMethod:
+        paymentOption === 'swish'
+          ? 'Swish (förväg)'
+          : paymentOption === 'kort'
+          ? 'Kort (förväg)'
+          : 'Betalar på plats',
     });
 
     setTime('');
@@ -114,7 +128,10 @@ export default function BookingForm({ customers, bookings, currentUser, onAddBoo
           Behandling:
           <select
             value={treatmentId}
-            onChange={(e) => setTreatmentId(e.target.value)}
+            onChange={(e) => {
+              setTreatmentId(e.target.value);
+              setTime(''); // Nollställ vald tid om ny behandling krockar
+            }}
             style={{ display: 'block', width: '100%', padding: '0.4rem' }}
           >
             {TREATMENTS.map((t) => (
@@ -134,27 +151,29 @@ export default function BookingForm({ customers, bookings, currentUser, onAddBoo
           >
             <option value="">-- Välj en ledig tid --</option>
             {TIME_SLOTS.map((slot) => {
-              const isBooked = bookedTimesForStylist.includes(slot);
+              const isBlocked = hasOverlap(bookings, stylist, slot, selectedTreatment.duration);
               return (
-                <option key={slot} value={slot} disabled={isBooked}>
-                  {slot} {isBooked ? '(Upptagen)' : ''}
+                <option key={slot} value={slot} disabled={isBlocked}>
+                  {slot} {isBlocked ? '(Upptagen / Överlappar)' : ''}
                 </option>
               );
             })}
           </select>
         </label>
+
         <label>
-        Betalning:
-        <select
+          Betalning:
+          <select
             value={paymentOption}
             onChange={(e) => setPaymentOption(e.target.value)}
             style={{ display: 'block', width: '100%', padding: '0.4rem' }}
-        >
+          >
             <option value="på_plats">Betala på plats</option>
             <option value="swish">Betala direkt i förväg (Swish)</option>
             <option value="kort">Betala direkt i förväg (Kort)</option>
-        </select>
+          </select>
         </label>
+
         {error && <p style={{ color: 'red', margin: 0 }}>{error}</p>}
         {success && <p style={{ color: 'green', margin: 0 }}>{success}</p>}
 
