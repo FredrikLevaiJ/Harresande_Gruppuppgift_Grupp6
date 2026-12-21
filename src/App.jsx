@@ -3,6 +3,7 @@ import Login from './components/Login';
 import DailyOverview from './components/DailyOverview';
 import CustomerPage from './components/CustomerPage';
 import BookingForm from './components/BookingForm'; 
+import './App.css'; 
 
 const INITIAL_CUSTOMERS = [
   { id: 1, name: 'Anna Andersson', phone: '070-1112233', email: 'anna.a@exempel.se' },
@@ -80,11 +81,26 @@ const handleMarkAsPaid = (bookingId, method) => {
         <button onClick={() => setCurrentUser(null)}>Logga ut</button>
       </header>
 
-      <nav style={{ display: 'flex', gap: '0.5rem', margin: '1rem 0' }}>
-        <button onClick={() => setActiveTab('overview')}>Dagens bokningar</button>
-        <button onClick={() => setActiveTab('new-booking')}>Ny bokning</button>
-        <button onClick={() => setActiveTab('customers')}>Kunder</button>
-      </nav>
+     <nav style={{ display: 'flex', gap: '0.5rem', margin: '1rem 0' }}>
+  <button
+    className={activeTab === 'overview' ? 'active-tab' : ''}
+    onClick={() => setActiveTab('overview')}
+  >
+    Dagens bokningar
+  </button>
+  <button
+    className={activeTab === 'new-booking' ? 'active-tab' : ''}
+    onClick={() => setActiveTab('new-booking')}
+  >
+    Ny bokning
+  </button>
+  <button
+    className={activeTab === 'customers' ? 'active-tab' : ''}
+    onClick={() => setActiveTab('customers')}
+  >
+    Kunder
+  </button>
+</nav>
 
 <main>
   {activeTab === 'overview' && (
