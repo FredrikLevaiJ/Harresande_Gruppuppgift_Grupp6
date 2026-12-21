@@ -5,6 +5,8 @@ import CustomerPage from './components/CustomerPage';
 import BookingForm from './components/BookingForm'; 
 import './App.css'; 
 
+const TODAY = new Date().toISOString().split('T')[0];
+
 const INITIAL_CUSTOMERS = [
   { id: 1, name: 'Anna Andersson', phone: '070-1112233', email: 'anna.a@exempel.se' },
   { id: 2, name: 'Anna Andersson', phone: '070-9998877', email: 'anna.ny@exempel.se' },
@@ -12,9 +14,9 @@ const INITIAL_CUSTOMERS = [
 ];
 
 const INITIAL_BOOKINGS = [
-  { id: 1, time: '09:00', customer: 'Anna Andersson (070-1112233)', stylist: 'Ronny', treatment: 'Färgning (180 min)', duration: 180, price: 1400, paid: true, paymentMethod: 'Swish (förväg)' },
-  { id: 2, time: '10:30', customer: 'Erik Svensson', stylist: 'Kim', treatment: 'Klippning (45 min)', duration: 45, price: 450, paid: false, paymentMethod: 'Betalar på plats' },
-  { id: 3, time: '13:00', customer: 'Anna Andersson (070-9998877)', stylist: 'Laila', treatment: 'Slingor (120 min)', duration: 120, price: 1200, paid: false, paymentMethod: 'Betalar på plats' },
+  { id: 1, date: TODAY, time: '09:00', customer: 'Anna Andersson (070-1112233)', stylist: 'Ronny', treatment: 'Färgning (180 min)', duration: 180, price: 1400, paid: true, paymentMethod: 'Swish (förväg)' },
+  { id: 2, date: TODAY, time: '10:30', customer: 'Erik Svensson', stylist: 'Kim', treatment: 'Klippning (45 min)', duration: 45, price: 450, paid: false, paymentMethod: 'Betalar på plats' },
+  { id: 3, date: TODAY, time: '13:00', customer: 'Anna Andersson (070-9998877)', stylist: 'Laila', treatment: 'Slingor (120 min)', duration: 120, price: 1200, paid: false, paymentMethod: 'Betalar på plats' },
 ];
 
 // Hjälpfunktion för att läsa från localStorage vid start

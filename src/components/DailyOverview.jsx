@@ -3,6 +3,7 @@ import { useState } from 'react';
 const STYLISTS = ['Britt-Marie', 'Ronny', 'Kim', 'Laila'];
 const HOURS = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
 const HOUR_HEIGHT = 75; // Pixlar per timme i kalendern
+const TODAY = new Date().toISOString().split('T')[0];
 
 function timeToMinutes(timeStr) {
   const [hours, minutes] = timeStr.split(':').map(Number);
@@ -13,11 +14,14 @@ export default function DailyOverview({ bookings, currentUser, onMarkAsPaid }) {
   const [selectedStylist, setSelectedStylist] = useState('Alla');
   const [viewMode, setViewMode] = useState('calendar'); // 'calendar' eller 'list'
   const [selectedBookingId, setSelectedBookingId] = useState(null);
+  const [selectedDate, setSelectedDate] = useState(TODAY);
 
-  const filteredBookings =
-    selectedStylist === 'Alla'
-      ? bookings
-      : bookings.filter((b) => b.stylist === selectedStylist);
+  const filteredBookings = bookings.filter((b) => {
+    const bookingDate = b.date || TODAY;
+    const matchesDate = bookingDate === selectedDate;
+    const matchesStylist = selectedStylist === 'Alla' || b.stylist === selectedStylist;
+    return matchesDate && matchesStylist;
+  });
 
   const visibleStylists =
     selectedStylist === 'Alla' ? STYLISTS : [selectedStylist];
@@ -56,6 +60,15 @@ export default function DailyOverview({ bookings, currentUser, onMarkAsPaid }) {
 
           <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             Frisör:
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              Datum:
+              <input
+                type="date"
+                value={selectedDate}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                style={{ width: 'auto', margin: 0 }}
+              />
+            </label>
             <select
               value={selectedStylist}
               onChange={(e) => setSelectedStylist(e.target.value)}
