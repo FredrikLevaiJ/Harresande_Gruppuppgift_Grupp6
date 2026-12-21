@@ -285,3 +285,37 @@ button.secondary-btn:hover {
   font-size: 0.75rem;
   opacity: 0.9;
 }
+.calendar-event {
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.calendar-event:hover {
+  transform: scale(1.02);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+  z-index: 2;
+}
+
+/* Modal för betalning i kalendern */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(45, 41, 38, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal-card {
+  background-color: var(--card-bg);
+  padding: 1.75rem;
+  border-radius: var(--radius);
+  width: 90%;
+  max-width: 420px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+}
+
+.modal-card p {
+  margin: 0.35rem 0;
+}

@@ -12,6 +12,7 @@ function timeToMinutes(timeStr) {
 export default function DailyOverview({ bookings, currentUser, onMarkAsPaid }) {
   const [selectedStylist, setSelectedStylist] = useState('Alla');
   const [viewMode, setViewMode] = useState('calendar'); // 'calendar' eller 'list'
+  const [selectedBookingId, setSelectedBookingId] = useState(null);
 
   const filteredBookings =
     selectedStylist === 'Alla'
@@ -20,6 +21,8 @@ export default function DailyOverview({ bookings, currentUser, onMarkAsPaid }) {
 
   const visibleStylists =
     selectedStylist === 'Alla' ? STYLISTS : [selectedStylist];
+
+  const selectedBooking = bookings.find((b) => b.id === selectedBookingId);
 
   return (
     <section>
@@ -70,91 +73,92 @@ export default function DailyOverview({ bookings, currentUser, onMarkAsPaid }) {
       </div>
 
       {viewMode === 'calendar' ? (
-        <div className="calendar-wrapper">
-          {/* Rubrikrad med frisörer */}
-          <div
-            className="calendar-header"
-            style={{
-              gridTemplateColumns: `65px repeat(${visibleStylists.length}, 1fr)`,
-            }}
-          >
-            <div className="calendar-corner">Tid</div>
-            {visibleStylists.map((stylist) => (
-              <div key={stylist} className="calendar-stylist-header">
-                {stylist}
-                {stylist === currentUser.name ? ' (Du)' : ''}
-              </div>
-            ))}
-          </div>
+        <>
+          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: 0 }}>
+            Klicka på en bokning i kalendern för att registrera betalning.
+          </p>
 
-          {/* Själva schemat */}
-          <div
-            className="calendar-body"
-            style={{
-              gridTemplateColumns: `65px repeat(${visibleStylists.length}, 1fr)`,
-              height: `${(HOURS.length - 1) * HOUR_HEIGHT}px`,
-            }}
-          >
-            {/* Vänsterkolumn med klockslag */}
-            <div className="calendar-time-col">
-              {HOURS.slice(0, -1).map((hour) => (
-                <div
-                  key={hour}
-                  className="calendar-time-slot"
-                  style={{ height: `${HOUR_HEIGHT}px` }}
-                >
-                  {hour}
+          <div className="calendar-wrapper">
+            <div
+              className="calendar-header"
+              style={{
+                gridTemplateColumns: `65px repeat(${visibleStylists.length}, 1fr)`,
+              }}
+            >
+              <div className="calendar-corner">Tid</div>
+              {visibleStylists.map((stylist) => (
+                <div key={stylist} className="calendar-stylist-header">
+                  {stylist}
+                  {stylist === currentUser.name ? ' (Du)' : ''}
                 </div>
               ))}
             </div>
 
-            {/* En kolumn per frisör */}
-            {visibleStylists.map((stylist) => {
-              const stylistBookings = filteredBookings.filter(
-                (b) => b.stylist === stylist
-              );
+            <div
+              className="calendar-body"
+              style={{
+                gridTemplateColumns: `65px repeat(${visibleStylists.length}, 1fr)`,
+                height: `${(HOURS.length - 1) * HOUR_HEIGHT}px`,
+              }}
+            >
+              <div className="calendar-time-col">
+                {HOURS.slice(0, -1).map((hour) => (
+                  <div
+                    key={hour}
+                    className="calendar-time-slot"
+                    style={{ height: `${HOUR_HEIGHT}px` }}
+                  >
+                    {hour}
+                  </div>
+                ))}
+              </div>
 
-              return (
-                <div key={stylist} className="calendar-stylist-col">
-                  {/* Bakgrundslinjer för varje timme */}
-                  {HOURS.slice(0, -1).map((hour) => (
-                    <div
-                      key={hour}
-                      className="calendar-hour-line"
-                      style={{ height: `${HOUR_HEIGHT}px` }}
-                    />
-                  ))}
+              {visibleStylists.map((stylist) => {
+                const stylistBookings = filteredBookings.filter(
+                  (b) => b.stylist === stylist
+                );
 
-                  {/* Bokningskort utplacerade efter starttid och längd */}
-                  {stylistBookings.map((booking) => {
-                    const startMin = timeToMinutes(booking.time) - 9 * 60;
-                    const duration = booking.duration || 60;
-                    const top = (startMin / 60) * HOUR_HEIGHT;
-                    const height = Math.max((duration / 60) * HOUR_HEIGHT - 4, 46);
-
-                    return (
+                return (
+                  <div key={stylist} className="calendar-stylist-col">
+                    {HOURS.slice(0, -1).map((hour) => (
                       <div
-                        key={booking.id}
-                        className={`calendar-event ${booking.paid ? 'paid' : 'unpaid'}`}
-                        style={{ top: `${top + 2}px`, height: `${height}px` }}
-                        title={`${booking.time} – ${booking.customer} (${booking.treatment})`}
-                      >
-                        <div className="calendar-event-time">
-                          <strong>{booking.time}</strong> · {booking.price ? `${booking.price} kr` : ''}
+                        key={hour}
+                        className="calendar-hour-line"
+                        style={{ height: `${HOUR_HEIGHT}px` }}
+                      />
+                    ))}
+
+                    {stylistBookings.map((booking) => {
+                      const startMin = timeToMinutes(booking.time) - 9 * 60;
+                      const duration = booking.duration || 60;
+                      const top = (startMin / 60) * HOUR_HEIGHT;
+                      const height = Math.max((duration / 60) * HOUR_HEIGHT - 4, 46);
+
+                      return (
+                        <div
+                          key={booking.id}
+                          className={`calendar-event ${booking.paid ? 'paid' : 'unpaid'}`}
+                          style={{ top: `${top + 2}px`, height: `${height}px` }}
+                          onClick={() => setSelectedBookingId(booking.id)}
+                          title="Klicka för att hantera betalning"
+                        >
+                          <div className="calendar-event-time">
+                            <strong>{booking.time}</strong> · {booking.price ? `${booking.price} kr` : ''}
+                          </div>
+                          <div className="calendar-event-customer">{booking.customer}</div>
+                          <div className="calendar-event-treatment">{booking.treatment}</div>
+                          <div className="calendar-event-status">
+                            {booking.paid ? 'Betald' : 'Obetald – klicka'}
+                          </div>
                         </div>
-                        <div className="calendar-event-customer">{booking.customer}</div>
-                        <div className="calendar-event-treatment">{booking.treatment}</div>
-                        <div className="calendar-event-status">
-                          {booking.paid ? 'Betald' : 'Obetald'}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              );
-            })}
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        </>
       ) : filteredBookings.length === 0 ? (
         <p>Inga bokningar hittades.</p>
       ) : (
@@ -207,6 +211,51 @@ export default function DailyOverview({ bookings, currentUser, onMarkAsPaid }) {
             ))}
           </tbody>
         </table>
+      )}
+
+      {/* Modal för att hantera betalning direkt från kalendern */}
+      {selectedBooking && (
+        <div
+          className="modal-overlay"
+          onClick={() => setSelectedBookingId(null)}
+        >
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <h3>Hantera betalning</h3>
+            <p><strong>Kund:</strong> {selectedBooking.customer}</p>
+            <p><strong>Tid:</strong> {selectedBooking.time} hos {selectedBooking.stylist}</p>
+            <p><strong>Behandling:</strong> {selectedBooking.treatment}</p>
+            <p><strong>Pris:</strong> {selectedBooking.price ? `${selectedBooking.price} kr` : '-'}</p>
+
+            <div style={{ margin: '1rem 0' }}>
+              {selectedBooking.paid ? (
+                <p style={{ color: 'green', fontWeight: 'bold', margin: 0 }}>
+                  Betald – {selectedBooking.paymentMethod}
+                </p>
+              ) : (
+                <div>
+                  <p style={{ color: 'crimson', fontWeight: 'bold', marginBottom: '0.75rem' }}>
+                    Status: Obetald (Betalar på plats)
+                  </p>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <button onClick={() => onMarkAsPaid(selectedBooking.id, 'Swish')}>
+                      Betald med Swish
+                    </button>
+                    <button onClick={() => onMarkAsPaid(selectedBooking.id, 'Kort')}>
+                      Betald med Kort
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <button
+              className="secondary-btn"
+              onClick={() => setSelectedBookingId(null)}
+            >
+              Stäng
+            </button>
+          </div>
+        </div>
       )}
     </section>
   );
