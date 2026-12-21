@@ -5,8 +5,6 @@ const HOURS = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '1
 const HOUR_HEIGHT = 75; // Pixlar per timme i kalendern
 const TODAY = new Date().toISOString().split('T')[0];
 
-const [selectedDate, setSelectedDate] = useState(TODAY);
-
 function timeToMinutes(timeStr) {
   const [hours, minutes] = timeStr.split(':').map(Number);
   return hours * 60 + minutes;
@@ -16,6 +14,7 @@ export default function DailyOverview({ bookings, currentUser, onMarkAsPaid }) {
   const [selectedStylist, setSelectedStylist] = useState('Alla');
   const [viewMode, setViewMode] = useState('calendar'); // 'calendar' eller 'list'
   const [selectedBookingId, setSelectedBookingId] = useState(null);
+  const [selectedDate, setSelectedDate] = useState(TODAY);
 
   const filteredBookings = bookings.filter((b) => {
     const bookingDate = b.date || TODAY;
