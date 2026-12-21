@@ -1,14 +1,25 @@
 import { useState } from 'react';
 
+const STYLISTS = ['Britt-Marie', 'Ronny', 'Kim', 'Laila'];
+const HOURS = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
+const HOUR_HEIGHT = 75; // Pixlar per timme i kalendern
+
+function timeToMinutes(timeStr) {
+  const [hours, minutes] = timeStr.split(':').map(Number);
+  return hours * 60 + minutes;
+}
+
 export default function DailyOverview({ bookings, currentUser, onMarkAsPaid }) {
   const [selectedStylist, setSelectedStylist] = useState('Alla');
-
-  const stylists = ['Alla', 'Britt-Marie', 'Ronny', 'Kim', 'Laila'];
+  const [viewMode, setViewMode] = useState('calendar'); // 'calendar' eller 'list'
 
   const filteredBookings =
     selectedStylist === 'Alla'
       ? bookings
       : bookings.filter((b) => b.stylist === selectedStylist);
+
+  const visibleStylists =
+    selectedStylist === 'Alla' ? STYLISTS : [selectedStylist];
 
   return (
     <section>
@@ -17,27 +28,134 @@ export default function DailyOverview({ bookings, currentUser, onMarkAsPaid }) {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '1rem',
           marginBottom: '1rem',
         }}
       >
-        <h2>Dagens bokningar</h2>
+        <h2 style={{ margin: 0 }}>Dagens bokningar</h2>
 
-        <label>
-          Filtrera frisör:{' '}
-          <select
-            value={selectedStylist}
-            onChange={(e) => setSelectedStylist(e.target.value)}
-          >
-            {stylists.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '0.4rem' }}>
+            <button
+              className={viewMode === 'calendar' ? 'active-tab' : 'secondary-btn'}
+              onClick={() => setViewMode('calendar')}
+            >
+              Kalendervy
+            </button>
+            <button
+              className={viewMode === 'list' ? 'active-tab' : 'secondary-btn'}
+              onClick={() => setViewMode('list')}
+            >
+              Listvy
+            </button>
+          </div>
+
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            Frisör:
+            <select
+              value={selectedStylist}
+              onChange={(e) => setSelectedStylist(e.target.value)}
+              style={{ width: 'auto', margin: 0 }}
+            >
+              <option value="Alla">Alla</option>
+              {STYLISTS.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
       </div>
 
-      {filteredBookings.length === 0 ? (
+      {viewMode === 'calendar' ? (
+        <div className="calendar-wrapper">
+          {/* Rubrikrad med frisörer */}
+          <div
+            className="calendar-header"
+            style={{
+              gridTemplateColumns: `65px repeat(${visibleStylists.length}, 1fr)`,
+            }}
+          >
+            <div className="calendar-corner">Tid</div>
+            {visibleStylists.map((stylist) => (
+              <div key={stylist} className="calendar-stylist-header">
+                {stylist}
+                {stylist === currentUser.name ? ' (Du)' : ''}
+              </div>
+            ))}
+          </div>
+
+          {/* Själva schemat */}
+          <div
+            className="calendar-body"
+            style={{
+              gridTemplateColumns: `65px repeat(${visibleStylists.length}, 1fr)`,
+              height: `${(HOURS.length - 1) * HOUR_HEIGHT}px`,
+            }}
+          >
+            {/* Vänsterkolumn med klockslag */}
+            <div className="calendar-time-col">
+              {HOURS.slice(0, -1).map((hour) => (
+                <div
+                  key={hour}
+                  className="calendar-time-slot"
+                  style={{ height: `${HOUR_HEIGHT}px` }}
+                >
+                  {hour}
+                </div>
+              ))}
+            </div>
+
+            {/* En kolumn per frisör */}
+            {visibleStylists.map((stylist) => {
+              const stylistBookings = filteredBookings.filter(
+                (b) => b.stylist === stylist
+              );
+
+              return (
+                <div key={stylist} className="calendar-stylist-col">
+                  {/* Bakgrundslinjer för varje timme */}
+                  {HOURS.slice(0, -1).map((hour) => (
+                    <div
+                      key={hour}
+                      className="calendar-hour-line"
+                      style={{ height: `${HOUR_HEIGHT}px` }}
+                    />
+                  ))}
+
+                  {/* Bokningskort utplacerade efter starttid och längd */}
+                  {stylistBookings.map((booking) => {
+                    const startMin = timeToMinutes(booking.time) - 9 * 60;
+                    const duration = booking.duration || 60;
+                    const top = (startMin / 60) * HOUR_HEIGHT;
+                    const height = Math.max((duration / 60) * HOUR_HEIGHT - 4, 46);
+
+                    return (
+                      <div
+                        key={booking.id}
+                        className={`calendar-event ${booking.paid ? 'paid' : 'unpaid'}`}
+                        style={{ top: `${top + 2}px`, height: `${height}px` }}
+                        title={`${booking.time} – ${booking.customer} (${booking.treatment})`}
+                      >
+                        <div className="calendar-event-time">
+                          <strong>{booking.time}</strong> · {booking.price ? `${booking.price} kr` : ''}
+                        </div>
+                        <div className="calendar-event-customer">{booking.customer}</div>
+                        <div className="calendar-event-treatment">{booking.treatment}</div>
+                        <div className="calendar-event-status">
+                          {booking.paid ? 'Betald' : 'Obetald'}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : filteredBookings.length === 0 ? (
         <p>Inga bokningar hittades.</p>
       ) : (
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -61,28 +179,30 @@ export default function DailyOverview({ bookings, currentUser, onMarkAsPaid }) {
                   {booking.stylist === currentUser.name ? ' (Du)' : ''}
                 </td>
                 <td style={{ padding: '0.5rem' }}>{booking.treatment}</td>
-                <td style={{ padding: '0.5rem' }}>{booking.price ? `${booking.price} kr` : '-'}</td>
                 <td style={{ padding: '0.5rem' }}>
-                    {booking.paid ? (
-                        <span style={{ color: 'green', fontWeight: 'bold' }}>
-                        Betald – {booking.paymentMethod}
-                        </span>
-                    ) : (
-                        <div>
-                        <span style={{ color: 'crimson', fontWeight: 'bold' }}>
-                            Obetald (På plats)
-                        </span>
-                        <div style={{ marginTop: '0.25rem', display: 'flex', gap: '0.25rem' }}>
-                            <button onClick={() => onMarkAsPaid(booking.id, 'Swish')}>
-                            Betald Swish
-                            </button>
-                            <button onClick={() => onMarkAsPaid(booking.id, 'Kort')}>
-                            Betald Kort
-                            </button>
-                        </div>
-                        </div>
-                    )}
-                    </td>
+                  {booking.price ? `${booking.price} kr` : '-'}
+                </td>
+                <td style={{ padding: '0.5rem' }}>
+                  {booking.paid ? (
+                    <span style={{ color: 'green', fontWeight: 'bold' }}>
+                      Betald – {booking.paymentMethod}
+                    </span>
+                  ) : (
+                    <div>
+                      <span style={{ color: 'crimson', fontWeight: 'bold' }}>
+                        Obetald (På plats)
+                      </span>
+                      <div style={{ marginTop: '0.25rem', display: 'flex', gap: '0.25rem' }}>
+                        <button onClick={() => onMarkAsPaid(booking.id, 'Swish')}>
+                          Betald Swish
+                        </button>
+                        <button onClick={() => onMarkAsPaid(booking.id, 'Kort')}>
+                          Betald Kort
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
